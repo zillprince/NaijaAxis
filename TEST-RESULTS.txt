@@ -1,0 +1,15 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS: Main game, vehicle, camera and HUD initialize
+PASS: Training district includes generated roads and buildings
+PASS: Acceleration drives car forward
+PASS: Steering turns the vehicle
+PASS: Brake reduces speed
+PASS: Brake held while stopped engages reverse
+PASS: Reset returns to starting position
+PASS: Boundary collider keeps car inside district
+PASS: High quality applies shadows and distance
+PASS: Low quality disables shadows and shortens distance
+PASS: Independent multitouch inputs combine
+PASS: Touch controls release on focus loss
+RESULT: 12/12 checks passed

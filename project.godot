@@ -1,0 +1,42 @@
+config_version=5
+
+[application]
+config/name="NaijaAxis"
+config/version="0.1.0"
+run/main_scene="res://scenes/main.tscn"
+config/icon="res://assets/icon.svg"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/handheld/orientation=6
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+anti_aliasing/quality/msaa_3d=0
+environment/defaults/default_clear_color=Color(0.65, 0.76, 0.86, 1)
+
+[input]
+drive_accelerate={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":87),Object(InputEventKey,"physical_keycode":4194320)]
+}
+drive_brake={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":83),Object(InputEventKey,"physical_keycode":4194322)]
+}
+drive_left={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":65),Object(InputEventKey,"physical_keycode":4194319)]
+}
+drive_right={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":68),Object(InputEventKey,"physical_keycode":4194321)]
+}
+drive_reset={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":82)]
+}
