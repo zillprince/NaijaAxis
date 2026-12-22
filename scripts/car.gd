@@ -4,6 +4,8 @@ extends CharacterBody3D
 signal speed_changed(kmh: float)
 const MAX_SPEED := 30.0
 var speed := 0.0
+var spawn_position:=Vector3(0,0.12,40)
+var spawn_yaw:=0.0
 var touch_accel := false
 var touch_brake := false
 var touch_left := false
@@ -80,8 +82,8 @@ func _physics_process(delta: float) -> void:
 		reset_car()
 
 func reset_car() -> void:
-	global_position=TestTrack.SPAWN
-	rotation=Vector3.ZERO
+	global_position=spawn_position
+	rotation=Vector3(0,spawn_yaw,0)
 	velocity=Vector3.ZERO
 	speed=0.0
 	steering=0.0

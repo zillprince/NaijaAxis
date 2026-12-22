@@ -2,3 +2,6 @@
 build/
 *.keystore
 *.jks
+
+maps/*.osm
+__pycache__/

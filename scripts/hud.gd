@@ -5,6 +5,10 @@ signal quality_requested(level: int)
 signal reset_requested
 signal sound_requested(enabled: bool)
 var car: PlayerCar
+var track:CityTrack
+var road_label:Label
+var label_clock:=0.0
+var minimap:CityMinimap
 var ui: Control
 var speed_label: Label
 var quality_button: Button
@@ -36,7 +40,7 @@ func _ready() -> void:
 	title.add_theme_color_override("font_color",Color("#f5f0d7"))
 	branding.add_child(title)
 	var sub:=Label.new()
-	sub.text="RACING  /  DRIVING ACADEMY"
+	sub.text="RACING  /  "+track.city_name.to_upper()
 	sub.add_theme_font_size_override("font_size",14)
 	sub.add_theme_color_override("font_color",Color("#a2d9ba"))
 	branding.add_child(sub)
@@ -93,6 +97,44 @@ func _ready() -> void:
 	help.add_theme_font_size_override("font_size",16)
 	help.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	ui.add_child(help)
+	minimap=CityMinimap.new()
+	minimap.track=track
+	minimap.car=car
+	minimap.anchor_left=1.0
+	minimap.anchor_right=1.0
+	minimap.offset_left=-226
+	minimap.offset_right=-24
+	minimap.offset_top=88
+	minimap.offset_bottom=290
+	ui.add_child(minimap)
+	road_label=Label.new()
+	road_label.anchor_left=1.0
+	road_label.anchor_right=1.0
+	road_label.offset_left=-350
+	road_label.offset_right=-24
+	road_label.offset_top=295
+	road_label.offset_bottom=325
+	road_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	road_label.add_theme_font_size_override("font_size",16)
+	road_label.add_theme_color_override("font_color",Color("#f5f0d7"))
+	road_label.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	ui.add_child(road_label)
+	var credit:=Label.new()
+	credit.text="© OpenStreetMap contributors · ODbL" if track.source=="OpenStreetMap" else "Fictional training map"
+	credit.anchor_left=0.0
+	credit.anchor_right=0.0
+	credit.offset_left=24
+	credit.offset_top=88
+	credit.add_theme_font_size_override("font_size",13)
+	credit.add_theme_color_override("font_color",Color("#e4ebd1"))
+	credit.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	ui.add_child(credit)
+
+func _process(delta:float)->void:
+	label_clock+=delta
+	if label_clock>0.35 and is_instance_valid(road_label):
+		label_clock=0.0
+		road_label.text=track.nearest_road(Vector2(car.global_position.x,car.global_position.z))
 
 func _style(bg: Color, border_color: Color, radius: int) -> StyleBoxFlat:
 	var style:=StyleBoxFlat.new()

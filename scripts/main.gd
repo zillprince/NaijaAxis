@@ -1,6 +1,6 @@
 extends Node3D
 
-var track: TestTrack
+var track: CityTrack
 var car: PlayerCar
 var camera: Camera3D
 var hud: DrivingHUD
@@ -32,12 +32,15 @@ func _ready() -> void:
 	sun.light_energy=1.12
 	sun.shadow_enabled=false
 	add_child(sun)
-	track=TestTrack.new()
-	track.name="TrainingDistrict"
+	track=CityTrack.new()
+	track.name="CityDistrict"
 	add_child(track)
 	car=PlayerCar.new()
 	car.name="PlayerCar"
-	car.position=TestTrack.SPAWN
+	car.position=track.spawn
+	car.spawn_position=track.spawn
+	car.spawn_yaw=track.spawn_yaw
+	car.rotation.y=track.spawn_yaw
 	add_child(car)
 	camera=Camera3D.new()
 	camera.fov=70
@@ -47,6 +50,7 @@ func _ready() -> void:
 	_update_camera(1.0)
 	hud=DrivingHUD.new()
 	hud.car=car
+	hud.track=track
 	add_child(hud)
 	car.speed_changed.connect(hud.update_speed)
 	hud.reset_requested.connect(_reset)

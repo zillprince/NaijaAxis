@@ -12,4 +12,8 @@ PASS: High quality applies shadows and distance
 PASS: Low quality disables shadows and shortens distance
 PASS: Independent multitouch inputs combine
 PASS: Touch controls release on focus loss
-RESULT: 12/12 checks passed
+PASS: Live minimap uses same road data
+PASS: Expanded district covers at least 500 m per side
+PASS: Road markings batched into MultiMesh
+PASS: Synthetic test data is labeled correctly
+RESULT: 16/16 checks passed

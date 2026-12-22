@@ -24,7 +24,7 @@ func _run() -> void:
 	await wait_frames(15)
 	var car: PlayerCar=scene.car
 	check(is_instance_valid(car) and is_instance_valid(scene.hud) and is_instance_valid(scene.camera),"Main game, vehicle, camera and HUD initialize")
-	check(scene.track.get_child_count()>100,"Training district includes generated roads and buildings")
+	check(scene.track.road_segments.size()>=10 and scene.track.buildings.size()>0,"Training district includes generated roads and buildings")
 	var start:=car.global_position
 	Input.action_press("drive_accelerate")
 	await wait_frames(90)
@@ -44,14 +44,14 @@ func _run() -> void:
 	check(car.speed<0.0,"Brake held while stopped engages reverse")
 	scene._reset()
 	await wait_frames(3)
-	check(absf(car.speed)<0.01 and car.global_position.distance_to(TestTrack.SPAWN)<0.2,"Reset returns to starting position")
-	car.global_position=Vector3(0,0.5,-108)
+	check(absf(car.speed)<0.01 and car.global_position.distance_to(scene.track.spawn)<0.2,"Reset returns to starting position")
+	car.global_position=Vector3(0,0.5,scene.track.bounds.position.y+6)
 	car.rotation=Vector3.ZERO
 	car.speed=25.0
 	Input.action_press("drive_accelerate")
 	await wait_frames(45)
 	Input.action_release("drive_accelerate")
-	check(car.global_position.z > -114.0,"Boundary collider keeps car inside district")
+	check(car.global_position.z > scene.track.bounds.position.y,"Boundary collider keeps car inside district")
 	scene._reset()
 	scene._quality(2)
 	check(scene.sun.shadow_enabled and scene.camera.far==360.0,"High quality applies shadows and distance")
@@ -63,5 +63,10 @@ func _run() -> void:
 	check(car.touch_accel and car.touch_left,"Independent multitouch inputs combine")
 	scene.hud.clear_controls()
 	check(not car.touch_accel and not car.touch_left,"Touch controls release on focus loss")
+	
+	check(is_instance_valid(scene.hud.minimap) and scene.hud.minimap.track==scene.track,"Live minimap uses same road data")
+	check(scene.track.bounds.size.x>=500 and scene.track.bounds.size.y>=500,"Expanded district covers at least 500 m per side")
+	check(scene.track.marks.multimesh.instance_count>0,"Road markings batched into MultiMesh")
+	check(scene.track.source=="synthetic","Synthetic test data is labeled correctly")
 	print("RESULT: %d/%d checks passed" % [checks-failed,checks])
 	quit(1 if failed else 0)
