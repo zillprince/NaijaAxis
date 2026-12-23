@@ -3,8 +3,10 @@ Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 PASS: Main game, vehicle, camera and HUD initialize
 PASS: Training district includes generated roads and buildings
 PASS: Acceleration drives car forward
+PASS: Driving updates simulated gear, RPM and wheel spin
 PASS: Steering turns the vehicle
 PASS: Brake reduces speed
+PASS: Braking brightens rear lights
 PASS: Brake held while stopped engages reverse
 PASS: Reset returns to starting position
 PASS: Boundary collider keeps car inside district
@@ -16,4 +18,11 @@ PASS: Live minimap uses same road data
 PASS: Expanded district covers at least 500 m per side
 PASS: Road markings batched into MultiMesh
 PASS: Synthetic test data is labeled correctly
-RESULT: 16/16 checks passed
+PASS: Original detailed vehicle mesh and four wheel assemblies
+PASS: Brake light material created
+PASS: Wide chase perspective
+PASS: Hood perspective follows vehicle
+PASS: Chase perspective restored
+PASS: Gear and RPM HUD present
+PASS: Batched streetlight geometry present
+RESULT: 25/25 checks passed

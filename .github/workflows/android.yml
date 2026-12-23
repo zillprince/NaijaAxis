@@ -53,30 +53,24 @@ jobs:
         run: |
           godot --headless --editor --import --quit
           godot --headless --script res://tests/smoke_test.gd
-      - name: Try to generate real Abuja city data
+      - name: Load verified Abuja sample
         run: |
-          if python3 tools/city_data.py --fetch; then
-            echo "Using real OpenStreetMap data"
-          else
-            echo "::warning::OSM fetch failed; using explicitly labeled training map"
-            python3 tools/city_data.py
-          fi
+          cp maps/abuja.json maps/city.json
           godot --headless --editor --import --quit
           godot --headless --script res://tests/city_test.gd
       - name: Export APK
         run: |
           mkdir -p build
-          godot --headless --export-debug Android build/NaijaAxis-v0.2.0.apk
-          test -s build/NaijaAxis-v0.2.0.apk
+          godot --headless --export-debug Android build/NaijaAxis-v0.3.0.apk
+          test -s build/NaijaAxis-v0.3.0.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: NaijaAxis-v0.2.0-APK
+          name: NaijaAxis-v0.3.0-APK
           path: build/*.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: NaijaAxis-v0.2.0-map-data
+          name: NaijaAxis-v0.3.0-map-data
           path: |
             maps/city.json
-            maps/abuja.osm
           if-no-files-found: error

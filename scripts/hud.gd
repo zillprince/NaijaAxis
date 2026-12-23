@@ -3,6 +3,7 @@ extends CanvasLayer
 
 signal quality_requested(level: int)
 signal reset_requested
+signal camera_requested(mode:int)
 signal sound_requested(enabled: bool)
 var car: PlayerCar
 var track:CityTrack
@@ -14,6 +15,9 @@ var speed_label: Label
 var quality_button: Button
 var sound_button: Button
 var quality:=0
+var camera_mode:=0
+var gear_label:Label
+var rpm_meter:ProgressBar
 var sound_enabled:=true
 var pads: Dictionary={}
 var active_touches: Dictionary={}
@@ -59,6 +63,12 @@ func _ready() -> void:
 		sound_button.text="SOUND: "+("ON" if sound_enabled else "OFF")
 		sound_requested.emit(sound_enabled))
 	top.add_child(sound_button)
+	var camera_button:=_button("CAM: CHASE")
+	camera_button.pressed.connect(func():
+		camera_mode=(camera_mode+1)%3
+		camera_button.text="CAM: "+["CHASE","WIDE","HOOD"][camera_mode]
+		camera_requested.emit(camera_mode))
+	top.add_child(camera_button)
 	var reset:=_button("RESET")
 	reset.pressed.connect(func(): reset_requested.emit())
 	top.add_child(reset)
@@ -66,7 +76,7 @@ func _ready() -> void:
 	speed_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	speed_panel.offset_left=-104
 	speed_panel.offset_right=104
-	speed_panel.offset_top=-130
+	speed_panel.offset_top=-158
 	speed_panel.offset_bottom=-24
 	speed_panel.add_theme_stylebox_override("panel",_style(Color("#0d2525cf"),Color("#609b85"),18))
 	ui.add_child(speed_panel)
@@ -78,10 +88,18 @@ func _ready() -> void:
 	speed_label.add_theme_font_size_override("font_size",48)
 	stack.add_child(speed_label)
 	var units:=Label.new()
-	units.text="KM/H"
+	units.text="KM/H  •  N"
+	gear_label=units
 	units.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	units.add_theme_color_override("font_color",Color("#a2d9ba"))
 	stack.add_child(units)
+	rpm_meter=ProgressBar.new()
+	rpm_meter.min_value=0
+	rpm_meter.max_value=5000
+	rpm_meter.show_percentage=false
+	rpm_meter.custom_minimum_size=Vector2(0,9)
+	rpm_meter.add_theme_stylebox_override("fill",_style(Color("#6bdc9e"),Color("#6bdc9e"),3))
+	stack.add_child(rpm_meter)
 	_place_pad("left","◀",Vector2(0,1),Vector2(25,-132),Vector2(100,100))
 	_place_pad("right","▶",Vector2(0,1),Vector2(137,-132),Vector2(100,100))
 	_place_pad("brake","BRAKE\nREV",Vector2(1,1),Vector2(-237,-132),Vector2(100,100))
@@ -224,3 +242,5 @@ func clear_controls() -> void:
 func update_speed(kmh: float) -> void:
 	if speed_label:
 		speed_label.text="%03d" % roundi(kmh)
+		gear_label.text="KM/H  •  "+("R" if car.gear<0 else ("N" if car.gear==0 else "D"+str(car.gear)))
+		rpm_meter.value=car.rpm
