@@ -23,8 +23,14 @@ var pads: Dictionary={}
 var active_touches: Dictionary={}
 var mouse_pad: String=""
 var control_panel: Control
+var navigator:=GameNavigator.new()
+var map_layer:Control
+var map_display:CityMinimap
+var navigation_label:Label
+var map_status:Label
 
 func _ready() -> void:
+	navigator.graph=track.road_graph
 	ui=Control.new()
 	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -69,6 +75,9 @@ func _ready() -> void:
 		camera_button.text="CAM: "+["CHASE","WIDE","HOOD"][camera_mode]
 		camera_requested.emit(camera_mode))
 	top.add_child(camera_button)
+	var map_button:=_button("MAP")
+	map_button.pressed.connect(func():_set_map_open(true))
+	top.add_child(map_button)
 	var reset:=_button("RESET")
 	reset.pressed.connect(func(): reset_requested.emit())
 	top.add_child(reset)
@@ -118,6 +127,7 @@ func _ready() -> void:
 	minimap=CityMinimap.new()
 	minimap.track=track
 	minimap.car=car
+	minimap.navigator=navigator
 	minimap.anchor_left=1.0
 	minimap.anchor_right=1.0
 	minimap.offset_left=-226
@@ -147,12 +157,115 @@ func _ready() -> void:
 	credit.add_theme_color_override("font_color",Color("#e4ebd1"))
 	credit.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	ui.add_child(credit)
+	navigation_label=Label.new()
+	navigation_label.anchor_left=1
+	navigation_label.anchor_right=1
+	navigation_label.offset_left=-350
+	navigation_label.offset_right=-24
+	navigation_label.offset_top=326
+	navigation_label.offset_bottom=352
+	navigation_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	navigation_label.add_theme_color_override("font_color",Color("#8affb0"))
+	navigation_label.add_theme_font_size_override("font_size",16)
+	navigation_label.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	ui.add_child(navigation_label)
+	_build_map()
+
+func _build_map()->void:
+	map_layer=Panel.new()
+	map_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	map_layer.add_theme_stylebox_override("panel",_style(Color("#0e221ff7"),Color("#557c6d"),0))
+	map_layer.mouse_filter=Control.MOUSE_FILTER_STOP
+	ui.add_child(map_layer)
+	var title:=Label.new()
+	title.text="CITY MAP"
+	title.position=Vector2(30,20)
+	title.add_theme_font_size_override("font_size",30)
+	map_layer.add_child(title)
+	var subtitle:=Label.new()
+	subtitle.text="In-game route planner  •  Offline"
+	subtitle.position=Vector2(30,60)
+	subtitle.add_theme_font_size_override("font_size",16)
+	subtitle.add_theme_color_override("font_color",Color("#a2d9ba"))
+	map_layer.add_child(subtitle)
+	map_display=CityMinimap.new()
+	map_display.track=track
+	map_display.car=car
+	map_display.navigator=navigator
+	map_display.zoomed=false
+	map_display.selectable=true
+	map_display.anchor_left=0.0
+	map_display.anchor_right=0.72
+	map_display.anchor_top=0.0
+	map_display.anchor_bottom=1.0
+	map_display.offset_left=30
+	map_display.offset_right=-18
+	map_display.offset_top=105
+	map_display.offset_bottom=-30
+	map_display.destination_selected.connect(_choose_destination)
+	map_layer.add_child(map_display)
+	var side:=VBoxContainer.new()
+	side.anchor_left=.72
+	side.anchor_right=1.0
+	side.anchor_top=0.0
+	side.anchor_bottom=1.0
+	side.offset_left=10
+	side.offset_right=-30
+	side.offset_top=105
+	side.offset_bottom=-30
+	side.add_theme_constant_override("separation",18)
+	map_layer.add_child(side)
+	var directions:=Label.new()
+	directions.text="Tap a road on the map to choose a destination."
+	directions.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	directions.add_theme_font_size_override("font_size",20)
+	side.add_child(directions)
+	map_status=Label.new()
+	map_status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	map_status.text=navigator.status
+	map_status.add_theme_font_size_override("font_size",20)
+	map_status.add_theme_color_override("font_color",Color("#8affb0"))
+	side.add_child(map_status)
+	var clear:=_button("CLEAR ROUTE")
+	clear.pressed.connect(func():navigator.clear();_sync_navigation())
+	side.add_child(clear)
+	var resume:=_button("BACK TO DRIVING")
+	resume.pressed.connect(func():_set_map_open(false))
+	side.add_child(resume)
+	var disclaimer:=Label.new()
+	disclaimer.text="Simplified game roads, not real-world navigation."
+	disclaimer.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	disclaimer.add_theme_color_override("font_color",Color("#a2b5ad"))
+	side.add_child(disclaimer)
+	var credit:=Label.new()
+	credit.text="© OpenStreetMap contributors · ODbL" if track.source=="OpenStreetMap" else "Fictional training map"
+	credit.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	side.add_child(credit)
+	map_layer.hide()
+
+func _set_map_open(open:bool)->void:
+	clear_controls()
+	map_layer.visible=open
+	car.enabled=not open
+	_sync_navigation()
+
+func _choose_destination(at:Vector2)->void:
+	navigator.choose(Vector2(car.global_position.x,car.global_position.z),at)
+	_sync_navigation()
+
+func _sync_navigation()->void:
+	navigation_label.text=navigator.status if navigator.active or navigator.arrived else ""
+	map_status.text=navigator.status
+	map_display.queue_redraw()
+	minimap.queue_redraw()
 
 func _process(delta:float)->void:
+	navigator.update(Vector2(car.global_position.x,car.global_position.z),delta)
 	label_clock+=delta
 	if label_clock>0.35 and is_instance_valid(road_label):
 		label_clock=0.0
 		road_label.text=track.nearest_road(Vector2(car.global_position.x,car.global_position.z))
+		_sync_navigation()
 
 func _style(bg: Color, border_color: Color, radius: int) -> StyleBoxFlat:
 	var style:=StyleBoxFlat.new()
@@ -201,6 +314,7 @@ func _place_pad(id: String, label: String, anchor: Vector2, offset: Vector2, siz
 
 func _input(event: InputEvent) -> void:
 	if car==null: return
+	if is_instance_valid(map_layer) and map_layer.visible:return
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			var key:=_pad_at(event.position)

@@ -61,16 +61,16 @@ jobs:
       - name: Export APK
         run: |
           mkdir -p build
-          godot --headless --export-debug Android build/NaijaAxis-v0.3.0.apk
-          test -s build/NaijaAxis-v0.3.0.apk
+          godot --headless --export-debug Android build/NaijaAxis-v0.4.0.apk
+          test -s build/NaijaAxis-v0.4.0.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: NaijaAxis-v0.3.0-APK
+          name: NaijaAxis-v0.4.0-APK
           path: build/*.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: NaijaAxis-v0.3.0-map-data
+          name: NaijaAxis-v0.4.0-map-data
           path: |
             maps/city.json
           if-no-files-found: error

@@ -1,46 +1,52 @@
-# NaijaAxis v0.3.0 — Vehicle & Camera Alpha
+# NaijaAxis v0.4.0 — Offline Game Map & World Streaming Alpha
 
-An Android-first offline 3D driving prototype. This development release retains
-the verified Abuja urban sample and adds an original shaped sedan, animated
-wheels, emissive brake lights, simulated gear/RPM, smoother arcade handling,
-acceleration-dependent body pitch and steering roll, three camera views,
-procedural road/building surface variation and batched streetlight geometry.
+Android-first original 3D driving prototype. This release retains the exact
+Abuja sample, original sedan and three cameras from v0.3.0. It adds an
+interactive full-screen game map, tap-to-select road destinations, a highlighted
+route on the map and minimap, distance, recalculation when the vehicle moves,
+arrival detection and clear route. A MAP button temporarily pauses the car.
 
 ## Play
-Use WASD/arrow keys (or mobile touch controls). Hold brake while stopped for
-reverse; R resets. Tap CAM to cycle Chase, Wide and Hood. Tap the minimap to
-switch local/full-area display. Graphics and sound settings remain available.
-Engine audio is synthesized and responds to simulated RPM. Streetlights are
-decorative daytime geometry, not a complete night-lighting simulation.
-Physics is arcade CharacterBody3D handling with visual weight transfer, not
-a true four-wheel suspension or rigid-body vehicle simulation.
+Drive with WASD/arrow keys or the mobile controls; hold brake while stopped for
+reverse. R resets. CAM cycles Chase, Wide and Hood. Tap MAP, select a road,
+and tap BACK TO DRIVING. CLEAR ROUTE removes the highlighted route. Tap the
+small minimap to switch local/full-area views. Routing is entirely offline.
+
+The road graph uses the simplified game's network, not real traffic rules,
+one-way restrictions, legal navigation or actual road conditions. The full map
+is for gameplay only. It reports unavailable paths across disconnected roads.
+
+## Streaming
+128 m spatial chunks hold descriptors for road meshes and buildings, including
+building colliders. Nearby chunks are instantiated, distant nodes are freed
+with a one-cell hysteresis margin, and quality settings vary viewing radius.
+The entire routing graph, ground, boundaries, road markings and batched
+streetlights remain globally available. No device performance measurements
+have been made. This is chunk load/unload rather than a professional
+asynchronous streaming or terrain LOD system.
 
 ## Map data
-The repository's maps/city.json is the fictional 600 m training fixture for
-repeatable gameplay tests. maps/abuja.json is the exact verified map extracted
-from the v0.2.0 APK, containing 485 road segments and 229 building records
-(approximately 0.78 square km). CI copies it to maps/city.json before exporting;
-no network access is required by the game or for map generation in this build.
-Some building records are filtered to prevent road overlap. This is a flat,
-simplified city sample, not a full or photorealistic recreation or navigation tool.
+The repository's maps/city.json is the fictional fixture for repeatable tests.
+maps/abuja.json is the exact map from v0.2.0 and v0.3.0: 485 road segments and
+229 building records (about 0.78 square km). CI copies it to maps/city.json
+before export. Some buildings are filtered to avoid overlap. The terrain and
+building volumes are simplified rather than a realistic reconstruction.
 
 OSM data © OpenStreetMap contributors, ODbL: https://www.openstreetmap.org/copyright.
-The previous source extract and processed data are available in the v0.2.0
-map-data artifact: https://github.com/zillprince/NaijaAxis/actions/runs/51200819696/artifacts/17607493767
-Processed data is also stored in the repository under maps/abuja.json.
-The converter is tools/city_data.py. Original game code and art are independent
-of the OSM data.
+The source extract and processed data are in the v0.2.0 map-data artifact:
+https://github.com/zillprince/NaijaAxis/actions/runs/51200819696/artifacts/17607493767
+Processed data also appears in maps/abuja.json. Converter: tools/city_data.py.
+Game code and original art are independent of OSM data.
 
-## Android build and tests
-Install Godot 4.8 and matching Android export templates, Android SDK and JDK 17.
-Run Godot import and tests on the fictional fixture:
+## Build and tests
+Install Godot 4.8, matching Android export templates, SDK and JDK 17.
+Run:
   godot --headless --editor --import --quit
   godot --headless --script res://tests/smoke_test.gd
-Then copy maps/abuja.json to maps/city.json for gameplay and run city_test.gd.
-GitHub Actions builds a debug APK, ARMv7 and ARM64. Debug signing can differ
-between runs, so a previous development APK may require uninstall/reinstall.
-No physical device benchmark or graphical inspection is claimed.
+Then copy maps/abuja.json to maps/city.json and run city_test.gd.
+GitHub Actions exports a development APK (ARMv7 and ARM64). Debug signing
+may differ from previous runs, so uninstalling an earlier test APK may be
+necessary. No graphical inspection or physical Android benchmark is claimed.
 
-## Next milestone
-Map chunk streaming, GPS routing and route display; improve city detail,
-vehicle garage, traffic and gameplay progression in subsequent versions.
+## Next
+AI traffic and signals; then vehicle garage, customization and game progression.

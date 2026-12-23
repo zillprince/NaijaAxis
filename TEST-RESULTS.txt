@@ -25,4 +25,18 @@ PASS: Hood perspective follows vehicle
 PASS: Chase perspective restored
 PASS: Gear and RPM HUD present
 PASS: Batched streetlight geometry present
-RESULT: 25/25 checks passed
+PASS: Road graph splits training grid intersections
+PASS: Shortest in-game route turns at connected intersections
+PASS: Same-road route uses direct segment
+PASS: Full map pauses driving
+PASS: Map coordinates convert accurately
+PASS: Map tap selects and routes to destination
+PASS: Closing map resumes driving
+PASS: Route recalculates from new car position
+PASS: Arrival clears active route
+PASS: Clear route removes destination line
+PASS: Disconnected roads do not create false routes
+PASS: Low graphics loads nearby subset of city chunks
+PASS: Driving to distant area unloads and loads chunk nodes
+PASS: Returning to spawn restores nearby chunk data
+RESULT: 39/39 checks passed

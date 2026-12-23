@@ -18,6 +18,17 @@ var building_mats:Array[StandardMaterial3D]=[]
 var road_segments:Array=[]
 var marks:MultiMeshInstance3D
 var streetlight_count:=0
+var road_graph:=GameRoadGraph.new()
+# Chunk descriptors stay in memory; the nearby 3D meshes/colliders are built
+# and distant nodes freed. The entire map graph remains available offline.
+const CHUNK_SIZE:=128.0
+var chunk_data:Dictionary={}
+var loaded_chunks:Dictionary={}
+var chunk_radius:=2
+var active_cell:=Vector2i(999999,999999)
+var stream_clock:=0.0
+var stream_loads:=0
+var stream_unloads:=0
 
 func _ready()->void:
 	var parsed:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://maps/city.json"))
@@ -50,11 +61,14 @@ func _ready()->void:
 			var b2:=Vector2(float(pts[i+1][0]),float(pts[i+1][1]))
 			if a.distance_to(b2)<0.3:continue
 			road_segments.append({"a":a,"b":b2,"name":str(road.name),"width":width})
-			var mid:Vector2=(a+b2)*0.5
 			var direction:Vector2=(b2-a).normalized()
 			var yaw:=atan2(direction.x,direction.y)
-			var road_mesh:=TrackArt.box(self,Vector3(mid.x,0.035,mid.y),Vector3(width,0.05,a.distance_to(b2)+width*0.5),asphalt)
-			road_mesh.rotation.y=yaw
+			var pieces:=maxi(1,ceili(a.distance_to(b2)/70.0))
+			for part in pieces:
+				var p0:=a.lerp(b2,float(part)/pieces)
+				var p1:=a.lerp(b2,float(part+1)/pieces)
+				var center:Vector2=(p0+p1)*0.5
+				_add_descriptor(center,{"kind":"road","at":Vector3(center.x,.035,center.y),"size":Vector3(width,.05,p0.distance_to(p1)+width*.5),"yaw":yaw})
 			if width>=7 and a.distance_to(b2)>=26:
 				for k in range(16,int(a.distance_to(b2))-10,42):
 					var edge:=a+direction*float(k)+Vector2(-direction.y,direction.x)*(width*0.5+1.5)
@@ -98,10 +112,9 @@ func _ready()->void:
 		var depth:=float(d.d)
 		var h:=float(d.h)
 		if at.distance_to(Vector2(spawn.x,spawn.z))<25 or _near_road(at,Vector2(w,depth).length()*0.5):continue
-		TrackArt.box(self,Vector3(at.x,h*0.5,at.y),Vector3(w,h,depth),building_mats[i%building_mats.size()],true)
-		TrackArt.box(self,Vector3(at.x,h+0.12,at.y),Vector3(w+0.25,0.24,depth+0.25),roof)
-		for floor in range(1,mini(6,int(h/3.0))):
-			TrackArt.box(self,Vector3(at.x,float(floor)*2.8,at.y-depth*0.5-0.03),Vector3(w*0.78,0.7,0.05),glass)
+		_add_descriptor(at,{"kind":"building","x":at.x,"z":at.y,"w":w,"d":depth,"h":h,"mat":i%building_mats.size()})
+	road_graph.build(road_segments,source=="synthetic")
+	update_stream(Vector2(spawn.x,spawn.z),true)
 	var c:=bounds.get_center()
 	var lo:=bounds.position
 	var hi:=bounds.end
@@ -146,3 +159,57 @@ func _surface_texture(base:Color,strength:float)->ImageTexture:
 			img.set_pixel(x,y,base.darkened(rng.randf()*strength))
 	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
+
+func _cell(at:Vector2)->Vector2i:
+	return Vector2i(floori(at.x/CHUNK_SIZE),floori(at.y/CHUNK_SIZE))
+
+func _add_descriptor(at:Vector2,data:Dictionary)->void:
+	var key:=_cell(at)
+	if not chunk_data.has(key):chunk_data[key]=[]
+	chunk_data[key].append(data)
+
+func set_stream_quality(level:int,position:Vector2)->void:
+	chunk_radius=[2,3,4][clampi(level,0,2)]
+	update_stream(position,true)
+
+func stream_tick(position:Vector2,delta:float)->void:
+	stream_clock+=delta
+	if stream_clock>=0.15:
+		stream_clock=0.0
+		update_stream(position)
+
+func update_stream(position:Vector2,force:bool=false)->void:
+	var cell:=_cell(position)
+	if active_cell==cell and not force:return
+	active_cell=cell
+	for key in loaded_chunks.keys():
+		if maxi(absi(key.x-cell.x),absi(key.y-cell.y))>chunk_radius+(0 if force else 1):
+			var old:Node3D=loaded_chunks[key]
+			remove_child(old)
+			old.queue_free()
+			loaded_chunks.erase(key)
+			stream_unloads+=1
+	for key in chunk_data:
+		if maxi(absi(key.x-cell.x),absi(key.y-cell.y))<=chunk_radius and not loaded_chunks.has(key):
+			_load_chunk(key)
+
+func _load_chunk(key:Vector2i)->void:
+	var group:=Node3D.new()
+	group.name="Chunk_%d_%d" % [key.x,key.y]
+	add_child(group)
+	loaded_chunks[key]=group
+	stream_loads+=1
+	for item in chunk_data[key]:
+		if item.kind=="road":
+			var mesh:=TrackArt.box(group,item.at,item.size,asphalt)
+			mesh.rotation.y=item.yaw
+		else:
+			var x:=float(item.x)
+			var z:=float(item.z)
+			var h:=float(item.h)
+			var w:=float(item.w)
+			var d:=float(item.d)
+			TrackArt.box(group,Vector3(x,h*.5,z),Vector3(w,h,d),building_mats[int(item.mat)],true)
+			TrackArt.box(group,Vector3(x,h+.12,z),Vector3(w+.25,.24,d+.25),roof)
+			for floor in range(1,mini(6,int(h/3.0))):
+				TrackArt.box(group,Vector3(x,float(floor)*2.8,z-d*.5-.03),Vector3(w*.78,.7,.05),glass)

@@ -80,5 +80,43 @@ func _run() -> void:
 	check(scene.camera_mode==0 and scene.camera.global_position.distance_to(car.global_position)>3.0,"Chase perspective restored")
 	check(is_instance_valid(scene.hud.rpm_meter) and scene.hud.gear_label.text.contains("N"),"Gear and RPM HUD present")
 	check(scene.track.streetlight_count>0,"Batched streetlight geometry present")
+	var graph:GameRoadGraph=scene.track.road_graph
+	check(graph.astar.get_point_count()>25 and graph.edges.size()>20,"Road graph splits training grid intersections")
+	var path:=graph.plan(Vector2(0,40),Vector2(120,-120))
+	check(path.size()>=3 and absf(GameRoadGraph.path_length(path)-280.0)<1.0,"Shortest in-game route turns at connected intersections")
+	check(absf(GameRoadGraph.path_length(graph.plan(Vector2(0,40),Vector2(0,60)))-20.0)<1.0,"Same-road route uses direct segment")
+	var h:DrivingHUD=scene.hud
+	h._set_map_open(true)
+	await wait_frames(2)
+	check(h.map_layer.visible and not car.enabled,"Full map pauses driving")
+	var destination:=Vector2(120,-120)
+	var map_point:=h.map_display.world_to_map(destination)
+	check(h.map_display.map_to_world(map_point).distance_to(destination)<0.1,"Map coordinates convert accurately")
+	var event:=InputEventMouseButton.new()
+	event.button_index=MOUSE_BUTTON_LEFT
+	event.pressed=true
+	event.position=map_point
+	h.map_display._gui_input(event)
+	check(h.navigator.active and h.navigator.route.size()>1 and h.navigator.remaining>0.0,"Map tap selects and routes to destination")
+	h._set_map_open(false)
+	check(not h.map_layer.visible and car.enabled,"Closing map resumes driving")
+	h.navigator.update(Vector2(0,-40),0.7)
+	check(h.navigator.remaining<280.0,"Route recalculates from new car position")
+	h.navigator.update(h.navigator.destination,0.7)
+	check(h.navigator.arrived and not h.navigator.active and h.navigator.remaining==0.0,"Arrival clears active route")
+	h.navigator.clear()
+	check(not h.navigator.active and h.navigator.route.is_empty(),"Clear route removes destination line")
+	var isolated:=GameRoadGraph.new()
+	isolated.build([{"a":Vector2(0,0),"b":Vector2(10,0)},{"a":Vector2(100,100),"b":Vector2(110,100)}],false)
+	check(isolated.plan(Vector2(0,0),Vector2(110,100)).is_empty(),"Disconnected roads do not create false routes")
+	var t:CityTrack=scene.track
+	t.update_stream(Vector2(0,40),true)
+	check(t.loaded_chunks.size()>0 and t.loaded_chunks.size()<t.chunk_data.size(),"Low graphics loads nearby subset of city chunks")
+	var unload_before:=t.stream_unloads
+	var loads_before:=t.stream_loads
+	t.update_stream(Vector2(-270,-270),true)
+	check(t.stream_unloads>unload_before and t.stream_loads>loads_before,"Driving to distant area unloads and loads chunk nodes")
+	t.update_stream(Vector2(0,40),true)
+	check(t.loaded_chunks.has(t._cell(Vector2(0,40))),"Returning to spawn restores nearby chunk data")
 	print("RESULT: %d/%d checks passed" % [checks-failed,checks])
 	quit(1 if failed else 0)

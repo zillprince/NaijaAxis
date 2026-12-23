@@ -72,6 +72,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(car): return
+	track.stream_tick(Vector2(car.global_position.x,car.global_position.z),delta)
 	_update_camera(1.0-exp(-delta*6.5))
 	if audio_playback:
 		var frequency:=car.rpm/60.0*2.0
@@ -109,9 +110,11 @@ func _quality(level: int) -> void:
 	sun.shadow_enabled=level>0
 	get_viewport().msaa_3d=Viewport.MSAA_2X if level==2 else Viewport.MSAA_DISABLED
 	camera.far=[220.0,280.0,360.0][level]
+	track.set_stream_quality(level,Vector2(car.global_position.x,car.global_position.z))
 
 func _reset() -> void:
 	car.reset_car()
+	track.update_stream(Vector2(car.global_position.x,car.global_position.z),true)
 	_update_camera(1.0)
 
 func _notification(what: int) -> void:
