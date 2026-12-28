@@ -10,7 +10,11 @@ PASS: Braking brightens rear lights
 PASS: Brake held while stopped engages reverse
 PASS: Reset returns to starting position
 PASS: Boundary collider keeps car inside district
+PASS: High tier uses shared normal and roughness maps
+PASS: High tier configures ACES, dust haze and glow
+PASS: Underbody shadow follows vehicle on flat terrain
 PASS: High quality applies shadows and distance
+PASS: Low tier disables road normals and glow
 PASS: Low quality disables shadows and shortens distance
 PASS: Independent multitouch inputs combine
 PASS: Touch controls release on focus loss
@@ -39,4 +43,9 @@ PASS: Disconnected roads do not create false routes
 PASS: Low graphics loads nearby subset of city chunks
 PASS: Driving to distant area unloads and loads chunk nodes
 PASS: Returning to spawn restores nearby chunk data
-RESULT: 39/39 checks passed
+RESULT: 43/43 checks passed
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+CITY ROUTING: PASS | GRAPH NODES: 453 | STREAMED CHUNKS: 25/59
+CITY: Abuja urban sample | SOURCE: OpenStreetMap | ROADS: 485 | BUILDINGS: 229
+CITY VALIDATION: PASS

@@ -41,6 +41,12 @@ static func cabin_ring(z:float,w:float,y:float,peak:float)->Array:
 static func build(parent:Node3D)->Dictionary:
 	var paint:=TrackArt.material(Color("#a92737"),0.35,0.28)
 	paint.cull_mode=BaseMaterial3D.CULL_DISABLED
+	paint.clearcoat_enabled=true
+	paint.clearcoat=.55
+	paint.clearcoat_roughness=.23
+	paint.rim_enabled=true
+	paint.rim=.13
+	paint.rim_tint=.35
 	var trim:=TrackArt.material(Color("#141f27"),0.12,0.42)
 	trim.cull_mode=BaseMaterial3D.CULL_DISABLED
 	var glass:=TrackArt.material(Color("#314b5c"),0.38,0.19)
@@ -99,3 +105,4 @@ static func build(parent:Node3D)->Dictionary:
 			pivots.append(pivot)
 			spinners.append(spin_node)
 	return {"shell":shell,"wheels":pivots,"spinners":spinners,"rear_material":rear}
+

@@ -1,10 +1,15 @@
-# NaijaAxis v0.4.0 — Offline Game Map & World Streaming Alpha
+# NaijaAxis v0.4.1 — Cinematic Rendering Foundation
 
 Android-first original 3D driving prototype. This release retains the exact
 Abuja sample, original sedan and three cameras from v0.3.0. It adds an
 interactive full-screen game map, tap-to-select road destinations, a highlighted
 route on the map and minimap, distance, recalculation when the vehicle moves,
 arrival detection and clear route. A MAP button temporarily pauses the car.
+
+## Rendering foundation
+Shared procedural asphalt albedo, roughness and normal maps, soft underbody shadow,
+ACES setting, dust haze, vehicle clearcoat/rim material and high-tier glow. These
+are the first steps, not a photorealistic city. See [the rendering standard](docs/RENDERING_PIPELINE.md).
 
 ## Play
 Drive with WASD/arrow keys or the mobile controls; hold brake while stopped for
@@ -49,4 +54,6 @@ may differ from previous runs, so uninstalling an earlier test APK may be
 necessary. No graphical inspection or physical Android benchmark is claimed.
 
 ## Next
-AI traffic and signals; then vehicle garage, customization and game progression.
+Continue the staged rendering standard alongside AI traffic and signals, then
+vehicle garage, customization and game progression.
+

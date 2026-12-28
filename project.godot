@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 config/name="NaijaAxis"
-config/version="0.4.0"
+config/version="0.4.1"
 run/main_scene="res://scenes/main.tscn"
 config/icon="res://assets/icon.svg"
 
@@ -41,3 +41,4 @@ drive_reset={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":82)]
 }
+

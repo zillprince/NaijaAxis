@@ -56,8 +56,12 @@ func _run() -> void:
 	check(car.global_position.z > scene.track.bounds.position.y,"Boundary collider keeps car inside district")
 	scene._reset()
 	scene._quality(2)
+	check(scene.track.asphalt.normal_enabled and scene.track.asphalt.normal_texture!=null and scene.track.asphalt.roughness_texture!=null,"High tier uses shared normal and roughness maps")
+	check(scene.environment.tonemap_mode==Environment.TONE_MAPPER_ACES and scene.environment.fog_enabled and scene.environment.glow_enabled,"High tier configures ACES, dust haze and glow")
+	check(scene.contact_shadow.global_position.distance_to(Vector3(car.global_position.x,.071,car.global_position.z))<0.1,"Underbody shadow follows vehicle on flat terrain")
 	check(scene.sun.shadow_enabled and scene.camera.far==360.0,"High quality applies shadows and distance")
 	scene._quality(0)
+	check(not scene.track.asphalt.normal_enabled and not scene.environment.glow_enabled,"Low tier disables road normals and glow")
 	check(not scene.sun.shadow_enabled and scene.camera.far==220.0,"Low quality disables shadows and shortens distance")
 	scene.hud.active_touches[0]="accelerate"
 	scene.hud.active_touches[1]="left"
@@ -120,3 +124,4 @@ func _run() -> void:
 	check(t.loaded_chunks.has(t._cell(Vector2(0,40))),"Returning to spawn restores nearby chunk data")
 	print("RESULT: %d/%d checks passed" % [checks-failed,checks])
 	quit(1 if failed else 0)
+

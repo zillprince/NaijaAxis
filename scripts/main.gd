@@ -5,6 +5,8 @@ var car: PlayerCar
 var camera: Camera3D
 var hud: DrivingHUD
 var sun: DirectionalLight3D
+var environment: Environment
+var contact_shadow: MeshInstance3D
 var engine_audio: AudioStreamPlayer
 var audio_playback: AudioStreamGeneratorPlayback
 var phase:=0.0
@@ -13,7 +15,7 @@ var camera_mode:=0
 
 func _ready() -> void:
 	var world:=WorldEnvironment.new()
-	var environment:=Environment.new()
+	environment=Environment.new()
 	environment.background_mode=Environment.BG_SKY
 	var sky:=Sky.new()
 	var mat:=ProceduralSkyMaterial.new()
@@ -43,6 +45,9 @@ func _ready() -> void:
 	car.spawn_yaw=track.spawn_yaw
 	car.rotation.y=track.spawn_yaw
 	add_child(car)
+	contact_shadow=AxisRenderPipeline.contact_shadow()
+	add_child(contact_shadow)
+	_update_contact_shadow()
 	camera=Camera3D.new()
 	camera.fov=70
 	camera.far=300
@@ -73,6 +78,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not is_instance_valid(car): return
 	track.stream_tick(Vector2(car.global_position.x,car.global_position.z),delta)
+	_update_contact_shadow()
 	_update_camera(1.0-exp(-delta*6.5))
 	if audio_playback:
 		var frequency:=car.rpm/60.0*2.0
@@ -107,16 +113,23 @@ func _update_camera(weight: float) -> void:
 		camera.look_at(target,Vector3.UP)
 
 func _quality(level: int) -> void:
-	sun.shadow_enabled=level>0
+	level=clampi(level,0,2)
+	AxisRenderPipeline.environment_quality(environment,sun,level)
 	get_viewport().msaa_3d=Viewport.MSAA_2X if level==2 else Viewport.MSAA_DISABLED
 	camera.far=[220.0,280.0,360.0][level]
 	track.set_stream_quality(level,Vector2(car.global_position.x,car.global_position.z))
 
+func _update_contact_shadow() -> void:
+	contact_shadow.global_position=Vector3(car.global_position.x,.071,car.global_position.z)
+	contact_shadow.rotation.y=car.rotation.y
+
 func _reset() -> void:
 	car.reset_car()
+	_update_contact_shadow()
 	track.update_stream(Vector2(car.global_position.x,car.global_position.z),true)
 	_update_camera(1.0)
 
 func _notification(what: int) -> void:
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(hud):
 		hud.clear_controls()
+

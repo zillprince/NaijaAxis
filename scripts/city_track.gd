@@ -50,7 +50,7 @@ func _ready()->void:
 	var pole_transforms:Array[Transform3D]=[]
 	var lamp_transforms:Array[Transform3D]=[]
 	var light_cells:Dictionary={}
-	asphalt.albedo_texture=_surface_texture(Color("#d8d9d5"),0.13)
+	AxisRenderPipeline.configure_asphalt(asphalt)
 	for mat in building_mats:
 		mat.albedo_texture=_surface_texture(Color("#eee5d7"),0.055)
 	for road in roads:
@@ -169,6 +169,7 @@ func _add_descriptor(at:Vector2,data:Dictionary)->void:
 	chunk_data[key].append(data)
 
 func set_stream_quality(level:int,position:Vector2)->void:
+	AxisRenderPipeline.road_quality(asphalt,level)
 	chunk_radius=[2,3,4][clampi(level,0,2)]
 	update_stream(position,true)
 
@@ -213,3 +214,4 @@ func _load_chunk(key:Vector2i)->void:
 			TrackArt.box(group,Vector3(x,h+.12,z),Vector3(w+.25,.24,d+.25),roof)
 			for floor in range(1,mini(6,int(h/3.0))):
 				TrackArt.box(group,Vector3(x,float(floor)*2.8,z-d*.5-.03),Vector3(w*.78,.7,.05),glass)
+
