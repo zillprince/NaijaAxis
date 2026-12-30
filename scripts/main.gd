@@ -35,7 +35,7 @@ func _ready() -> void:
 	sun.light_energy=1.12
 	sun.shadow_enabled=false
 	add_child(sun)
-	track=CityTrack.new()
+	track=TiledCityTrack.new() if FileAccess.file_exists(TiledCityTrack.TILE_DIR+"manifest.json") else CityTrack.new()
 	track.name="CityDistrict"
 	add_child(track)
 	car=PlayerCar.new()
@@ -132,4 +132,5 @@ func _reset() -> void:
 func _notification(what: int) -> void:
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(hud):
 		hud.clear_controls()
+
 

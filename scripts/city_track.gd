@@ -128,6 +128,9 @@ func _near_road(at:Vector2,radius:float)->bool:
 		if at.distance_to(Geometry2D.get_closest_point_to_segment(at,s.a,s.b))<radius+float(s.width)*0.5+1:return true
 	return false
 
+func visible_road_segments(_rect:Rect2)->Array:
+	return road_segments
+
 func nearest_road(at:Vector2)->String:
 	var best:=18.0
 	var name_found:=""
@@ -214,4 +217,5 @@ func _load_chunk(key:Vector2i)->void:
 			TrackArt.box(group,Vector3(x,h+.12,z),Vector3(w+.25,.24,d+.25),roof)
 			for floor in range(1,mini(6,int(h/3.0))):
 				TrackArt.box(group,Vector3(x,float(floor)*2.8,z-d*.5-.03),Vector3(w*.78,.7,.05),glass)
+
 

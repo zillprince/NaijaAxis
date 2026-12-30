@@ -8,6 +8,7 @@ signal sound_requested(enabled: bool)
 var car: PlayerCar
 var track:CityTrack
 var road_label:Label
+var perf_label:Label
 var label_clock:=0.0
 var minimap:CityMinimap
 var ui: Control
@@ -54,6 +55,10 @@ func _ready() -> void:
 	sub.add_theme_font_size_override("font_size",14)
 	sub.add_theme_color_override("font_color",Color("#a2d9ba"))
 	branding.add_child(sub)
+	perf_label=Label.new()
+	perf_label.add_theme_font_size_override("font_size",14)
+	perf_label.add_theme_color_override("font_color",Color("#a2d9ba"))
+	branding.add_child(perf_label)
 	var spacer:=Control.new()
 	spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	top.add_child(spacer)
@@ -265,6 +270,7 @@ func _process(delta:float)->void:
 	if label_clock>0.35 and is_instance_valid(road_label):
 		label_clock=0.0
 		road_label.text=track.nearest_road(Vector2(car.global_position.x,car.global_position.z))
+		perf_label.text="%d FPS · %d tiles" % [Engine.get_frames_per_second(),track.loaded_chunks.size()]
 		_sync_navigation()
 
 func _style(bg: Color, border_color: Color, radius: int) -> StyleBoxFlat:
@@ -358,3 +364,4 @@ func update_speed(kmh: float) -> void:
 		speed_label.text="%03d" % roundi(kmh)
 		gear_label.text="KM/H  •  "+("R" if car.gear<0 else ("N" if car.gear==0 else "D"+str(car.gear)))
 		rpm_meter.value=car.rpm
+

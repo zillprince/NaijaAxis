@@ -46,6 +46,20 @@ PASS: Returning to spawn restores nearby chunk data
 RESULT: 43/43 checks passed
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-CITY ROUTING: PASS | GRAPH NODES: 453 | STREAMED CHUNKS: 25/59
-CITY: Abuja urban sample | SOURCE: OpenStreetMap | ROADS: 485 | BUILDINGS: 229
-CITY VALIDATION: PASS
+PASS: GLB tile track selected
+PASS: 3 km square divided into 144 tiles
+PASS: Real OSM roads and building footprints
+PASS: Initial 3x3 tile ring only
+PASS: Game road graph populated
+PASS: Named streets preserved and locally searchable
+PASS: Imported meshes, terrain and building collisions present
+PASS: Test car drives from real street spawn
+PASS: Braking works on tile terrain
+PASS: Long OSM street crosses a tile seam
+PASS: Car physically crosses a tile boundary without falling
+PASS: Streaming loads and releases tiles as vehicle moves
+PASS: Stream settles at bounded low-tier tile count
+PASS: Reset reloads original spawn tile
+PASS: High tier bounded 5x5 ring
+PASS: Low tier reclaims extra tiles
+MILESTONE 1: 16/16 passed | 73853 triangles | 6127 roads | 3393 footprints | peak transition tiles 25

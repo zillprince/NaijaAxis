@@ -49,10 +49,17 @@ func _draw()->void:
 	var world_rect:=Rect2(world_to_map(track.bounds.position),track.bounds.size*scale_factor)
 	draw_rect(world_rect,Color("#193934"))
 	draw_rect(world_rect,Color("#62786d"),false,1.0)
-	for s in track.road_segments:
+	var view:=Rect2(map_to_world(Vector2.ZERO),size/scale_factor).grow(20.0)
+	var batches:Dictionary={}
+	for s in track.visible_road_segments(view):
 		var a:=world_to_map(s.a)
 		var b:=world_to_map(s.b)
-		draw_line(a,b,Color("#718780"),maxf(1.5,float(s.width)*scale_factor),true)
+		var width:=maxf(1.0,roundf(float(s.width)*scale_factor*2.0)*.5)
+		if not batches.has(width):batches[width]=[]
+		batches[width].append(a)
+		batches[width].append(b)
+	for width in batches:
+		draw_multiline(PackedVector2Array(batches[width]),Color("#718780"),width,true)
 	if navigator:
 		var path:=PackedVector2Array()
 		for point in navigator.route:path.append(world_to_map(point))
@@ -71,3 +78,4 @@ func _draw()->void:
 	draw_rect(Rect2(Vector2.ZERO,size),Color("#72988a"),false,2)
 	draw_string(ThemeDB.fallback_font,Vector2(9,17),"N",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color.WHITE)
 	draw_string(ThemeDB.fallback_font,Vector2(9,size.y-8),"SELECT DESTINATION" if selectable else ("LOCAL" if zoomed else "CITY"),HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#a9d8bc"))
+

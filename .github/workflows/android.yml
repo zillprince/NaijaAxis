@@ -1,4 +1,4 @@
-name: Build Android foundation
+name: Build NaijaAxis Milestone 1
 on:
   workflow_dispatch:
   push:
@@ -58,20 +58,31 @@ jobs:
           cp maps/abuja.json maps/city.json
           godot --headless --editor --import --quit
           godot --headless --script res://tests/city_test.gd
+      - name: Generate and verify 250 m GLB tiles from pinned OSM snapshot
+        run: |
+          python3 tools/osm_tiles.py --osm maps/source/abuja.osm.gz
+          python3 tools/osm_tiles.py --osm maps/source/abuja.osm.gz --output /tmp/naija-tiles-repeat
+          python3 tools/verify_tiles.py maps/tiles --compare /tmp/naija-tiles-repeat
+          godot --headless --editor --import --quit
+          godot --headless --script res://tests/milestone1_test.gd
       - name: Export APK
         run: |
           mkdir -p build
-          godot --headless --export-debug Android build/NaijaAxis-v0.4.1.apk
-          test -s build/NaijaAxis-v0.4.1.apk
+          godot --headless --export-debug Android build/NaijaAxis-v0.5.0.apk
+          test -s build/NaijaAxis-v0.5.0.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: NaijaAxis-v0.4.1-APK
+          name: NaijaAxis-v0.5.0-APK
           path: build/*.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: NaijaAxis-v0.4.1-map-data
+          name: NaijaAxis-v0.5.0-Milestone1-tiles
           path: |
-            maps/city.json
+            maps/tiles/*.glb
+            maps/tiles/manifest.json
+            maps/source/abuja.osm.gz
+            docs/MILESTONE_1.md
           if-no-files-found: error
+
 
